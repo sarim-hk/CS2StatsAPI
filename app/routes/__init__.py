@@ -9,6 +9,10 @@ from .playerweapons_panel import router as playerweapons_router
 from .playerhitgroups_panel import router as playerhitgroups_router
 from .team_panel import router as team_router
 from .teamelo_panel import router as teamelo_router
+from .teamplayers_panel import router as teamplayers_router
+from .teamstats_panel import router as teamstats_router
+from .teamweapons_panel import router as teamweapons_router
+from .teamhitgroups_panel import router as teamhitgroups_router
 from .upload_match import router as upload_match_router
 from .upload_player import router as upload_player_router
 from .download_demo import router as download_demo_router
@@ -25,6 +29,10 @@ router.include_router(playerhitgroups_router)
 router.include_router(playerelo_router)
 router.include_router(team_router)
 router.include_router(teamelo_router)
+router.include_router(teamplayers_router)
+router.include_router(teamstats_router)
+router.include_router(teamweapons_router)
+router.include_router(teamhitgroups_router)
 router.include_router(upload_match_router)
 router.include_router(upload_player_router)
 router.include_router(download_demo_router)

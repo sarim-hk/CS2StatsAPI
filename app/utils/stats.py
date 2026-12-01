@@ -72,6 +72,46 @@ def empty_player_stats(player_id):
     }
 
 
+def combine_team_stats(all_stats):
+    """Collate several players' stats into a single team total.
+
+    Base counters are summed across players. RoundsPlayed and RoundsKAST are
+    also summed (i.e. player-rounds), so the derived per-round rates and
+    Rating remain meaningful averages rather than being inflated by roster
+    size.
+    """
+    totals = {
+        "Damage": 0,
+        "UtilityDamage": 0,
+        "Kills": 0,
+        "Assists": 0,
+        "Deaths": 0,
+        "Headshots": 0,
+        "Blinds": {"Count": 0, "TotalDuration": 0.0},
+        "RoundsPlayed": 0,
+        "RoundsKAST": 0,
+    }
+
+    for stats in all_stats:
+        totals["Damage"] += stats["Damage"]
+        totals["UtilityDamage"] += stats["UtilityDamage"]
+        totals["Kills"] += stats["Kills"]
+        totals["Assists"] += stats["Assists"]
+        totals["Deaths"] += stats["Deaths"]
+        totals["Headshots"] += stats["Headshots"]
+        totals["Blinds"]["Count"] += stats["Blinds"]["Count"]
+        totals["Blinds"]["TotalDuration"] += stats["Blinds"]["TotalDuration"]
+        totals["RoundsPlayed"] += stats["RoundsPlayed"]
+        totals["RoundsKAST"] += stats["RoundsKAST"]
+
+    return apply_derived_stats(
+        totals,
+        totals["RoundsPlayed"],
+        kast_rounds=totals["RoundsKAST"],
+        zero_value=0,
+    )
+
+
 def combine_player_stats(t_stats, ct_stats):
     stats = {
         "PlayerID": t_stats["PlayerID"],

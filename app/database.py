@@ -558,6 +558,80 @@ def fetch_players_panel(db, team_id=None):
     finally:
         cursor.close()
 
+def fetch_team_player_ids(cursor, team_id):
+    cursor.execute(
+        """
+        SELECT PlayerID
+        FROM CS2S_Team_Players
+        WHERE TeamID = %s
+        ORDER BY PlayerID ASC
+        """,
+        (team_id,),
+    )
+    return [row["PlayerID"] for row in cursor.fetchall()]
+
+
+def fetch_team_match_results_date_range(cursor, start_date, team_id, map_id=None,
+                                        end_date=None):
+    query = """
+        SELECT
+            tr.MatchID,
+            tr.Result
+        FROM CS2S_TeamResult tr
+        JOIN CS2S_Match m ON tr.MatchID = m.MatchID
+        WHERE tr.TeamID = %s
+          AND m.MatchDate >= %s
+          {end_filter}
+          {map_filter}
+        GROUP BY tr.MatchID, tr.Result
+        ORDER BY tr.MatchID DESC
+    """.format(
+        end_filter="" if end_date is None else "AND m.MatchDate < %s",
+        map_filter="" if map_id is None else "AND m.MapID = %s",
+    )
+    params = [team_id, start_date]
+    if end_date is not None:
+        params.append(end_date)
+    if map_id is not None:
+        params.append(map_id)
+
+    cursor.execute(query, params)
+    return cursor.fetchall()
+
+
+def fetch_player_match_ids_in_matches(cursor, player_id, match_ids):
+    if not match_ids:
+        return []
+    cursor.execute(
+        f"""
+        SELECT MatchID
+        FROM CS2S_Player_Matches
+        WHERE PlayerID = %s
+          AND MatchID IN ({_placeholders(match_ids)})
+        """,
+        (player_id, *match_ids),
+    )
+    return [row["MatchID"] for row in cursor.fetchall()]
+
+
+def fetch_team_players_info(db, team_id):
+    cursor = db.cursor(dictionary=True)
+    try:
+        cursor.execute(
+            f"""
+            SELECT {player_info_select_sql("p")}
+            FROM CS2S_Team_Players tp
+            JOIN CS2S_PlayerInfo p ON p.PlayerID = tp.PlayerID
+            WHERE tp.TeamID = %s
+            ORDER BY p.ELO DESC
+            """,
+            (team_id,),
+        )
+        return cursor.fetchall()
+    finally:
+        cursor.close()
+
+
 def fetch_match_by_id(cursor, match_id):
     cursor.execute("SELECT * FROM CS2S_Match WHERE MatchID = %s", (match_id,))
     return cursor.fetchone()

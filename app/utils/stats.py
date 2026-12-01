@@ -75,10 +75,9 @@ def empty_player_stats(player_id):
 def combine_team_stats(all_stats):
     """Collate several players' stats into a single team total.
 
-    Base counters are summed across players. RoundsPlayed and RoundsKAST are
-    also summed (i.e. player-rounds), so the derived per-round rates and
-    Rating remain meaningful averages rather than being inflated by roster
-    size.
+    Base counters are summed across players. RoundsPlayed reports the shared
+    team rounds once, while derived per-player rates use the summed
+    player-rounds as their denominator.
     """
     totals = {
         "Damage": 0,
@@ -101,12 +100,13 @@ def combine_team_stats(all_stats):
         totals["Headshots"] += stats["Headshots"]
         totals["Blinds"]["Count"] += stats["Blinds"]["Count"]
         totals["Blinds"]["TotalDuration"] += stats["Blinds"]["TotalDuration"]
-        totals["RoundsPlayed"] += stats["RoundsPlayed"]
+        totals["RoundsPlayed"] = max(totals["RoundsPlayed"], stats["RoundsPlayed"])
         totals["RoundsKAST"] += stats["RoundsKAST"]
 
+    player_rounds = sum(stats["RoundsPlayed"] for stats in all_stats)
     return apply_derived_stats(
         totals,
-        totals["RoundsPlayed"],
+        player_rounds,
         kast_rounds=totals["RoundsKAST"],
         zero_value=0,
     )

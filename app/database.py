@@ -414,7 +414,6 @@ def fetch_team_elo_history(db, team_id):
                 t.TeamID = %s
             ORDER BY
                 tr.MatchID DESC
-            LIMIT 10
             """,
             (team_id,),
         )
